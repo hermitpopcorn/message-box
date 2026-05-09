@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://prbe2o1t7ebi"
-path="res://.godot/imported/caret_arrow.png-5420fcff641c3f987f90208f605aaebd.ctex"
+uid="uid://caknuskumyoee"
+path="res://.godot/imported/textbox_nameplate.png-4ca12f9398974df71c0be8e39945e491.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://components/message-box/ui/caret_arrow.png"
-dest_files=["res://.godot/imported/caret_arrow.png-5420fcff641c3f987f90208f605aaebd.ctex"]
+source_file="res://components/message-box/ui/blue/textbox_nameplate.png"
+dest_files=["res://.godot/imported/textbox_nameplate.png-4ca12f9398974df71c0be8e39945e491.ctex"]
 
 [params]
 

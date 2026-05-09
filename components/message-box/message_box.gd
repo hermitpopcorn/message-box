@@ -197,7 +197,7 @@ func _show_nameplate(speaker_name: String, hue: float = 0.0) -> void:
 	if (self.nameplate.visible == false || self.nameplate.modulate.a < 0.1):
 		self.nameplate.modulate.a = 1
 		self.nameplate.visible = true
-	self.nameplate_text.bbcode_text = "[center]" + speaker_name + "[/center]"
+	self.nameplate_text.bbcode_text = speaker_name
 	self.nameplate.material.set_shader_parameter("shift_amount", hue)
 
 func _hide_nameplate() -> void:

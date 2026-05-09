@@ -1,0 +1,17 @@
+[gd_resource type="Theme" format=3 uid="uid://f76vn88dkewg"]
+
+[ext_resource type="FontFile" uid="uid://dgwads2mmyunx" path="res://components/message-box/ui/sifas/FOT-SkipStd-B.otf" id="1_shb4s"]
+
+[resource]
+RichTextLabel/colors/default_color = Color(0.27996668, 0.2799667, 0.27996668, 1)
+RichTextLabel/colors/font_shadow_color = Color(0, 0, 0, 0.20392157)
+RichTextLabel/constants/line_separation = 24
+RichTextLabel/constants/shadow_offset_x = 2
+RichTextLabel/constants/shadow_offset_y = 2
+RichTextLabel/font_sizes/bold_font_size = 36
+RichTextLabel/font_sizes/bold_italics_font_size = 36
+RichTextLabel/font_sizes/italics_font_size = 36
+RichTextLabel/font_sizes/mono_font_size = 36
+RichTextLabel/font_sizes/normal_font_size = 36
+RichTextLabel/fonts/bold_font = ExtResource("1_shb4s")
+RichTextLabel/fonts/normal_font = ExtResource("1_shb4s")

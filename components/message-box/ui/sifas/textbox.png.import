@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://caknuskumyoee"
-path="res://.godot/imported/textbox_nameplate.png-a654215cbf9232b230e5938828d0511c.ctex"
+uid="uid://co1t75jdc2ihe"
+path="res://.godot/imported/textbox.png-61cea13cc7d985a866a3665a1fe8c39a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://components/message-box/ui/textbox_nameplate.png"
-dest_files=["res://.godot/imported/textbox_nameplate.png-a654215cbf9232b230e5938828d0511c.ctex"]
+source_file="res://components/message-box/ui/sifas/textbox.png"
+dest_files=["res://.godot/imported/textbox.png-61cea13cc7d985a866a3665a1fe8c39a.ctex"]
 
 [params]
 
