@@ -1,0 +1,222 @@
+[gd_scene format=3 uid="uid://liyw0xysqasg"]
+
+[ext_resource type="Script" uid="uid://bellnwx48arkj" path="res://components/message-box/message_box.gd" id="1_t2mm7"]
+[ext_resource type="Texture2D" uid="uid://ip18pym2wkyl" path="res://components/message-box/ui/textbox_main.png" id="2_kpov5"]
+[ext_resource type="Shader" uid="uid://cngj08j8buum1" path="res://components/message-box/ui/message_box_name_plate.gdshader" id="3_cch2c"]
+[ext_resource type="Texture2D" uid="uid://caknuskumyoee" path="res://components/message-box/ui/textbox_nameplate.png" id="4_vcadw"]
+[ext_resource type="Theme" uid="uid://chced5mhb3jyd" path="res://components/message-box/ui/ui_theme.tres" id="5_wa6is"]
+[ext_resource type="Texture2D" uid="uid://prbe2o1t7ebi" path="res://components/message-box/ui/caret_arrow.png" id="6_5sa0b"]
+[ext_resource type="AudioStream" uid="uid://elyxqetkarub" path="res://components/message-box/ui/shutter.wav" id="7_xepv5"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_h3vmv"]
+shader = ExtResource("3_cch2c")
+shader_parameter/shift_amount = 0.0
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_34aox"]
+atlas = ExtResource("6_5sa0b")
+region = Rect2(0, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yh200"]
+atlas = ExtResource("6_5sa0b")
+region = Rect2(0, 256, 256, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t5qk6"]
+atlas = ExtResource("6_5sa0b")
+region = Rect2(0, 512, 256, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_db0i4"]
+atlas = ExtResource("6_5sa0b")
+region = Rect2(0, 768, 256, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7xe22"]
+atlas = ExtResource("6_5sa0b")
+region = Rect2(0, 1024, 256, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f0l5f"]
+atlas = ExtResource("6_5sa0b")
+region = Rect2(256, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mb4sg"]
+atlas = ExtResource("6_5sa0b")
+region = Rect2(256, 256, 256, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j5r1t"]
+atlas = ExtResource("6_5sa0b")
+region = Rect2(256, 512, 256, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mv85m"]
+atlas = ExtResource("6_5sa0b")
+region = Rect2(256, 768, 256, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qs2ph"]
+atlas = ExtResource("6_5sa0b")
+region = Rect2(256, 1024, 256, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h7eb0"]
+atlas = ExtResource("6_5sa0b")
+region = Rect2(512, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1n118"]
+atlas = ExtResource("6_5sa0b")
+region = Rect2(512, 256, 256, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ug0ee"]
+atlas = ExtResource("6_5sa0b")
+region = Rect2(512, 512, 256, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_be3ch"]
+atlas = ExtResource("6_5sa0b")
+region = Rect2(512, 768, 256, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ioey7"]
+atlas = ExtResource("6_5sa0b")
+region = Rect2(512, 1024, 256, 256)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_onh1v"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_34aox")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yh200")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t5qk6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_db0i4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7xe22")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f0l5f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mb4sg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j5r1t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mv85m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qs2ph")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h7eb0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1n118")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ug0ee")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_be3ch")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ioey7")
+}],
+"loop": true,
+"name": &"default",
+"speed": 10.0
+}]
+
+[node name="MessageBox" type="Control" unique_id=685319500]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 4
+size_flags_vertical = 8
+script = ExtResource("1_t2mm7")
+
+[node name="TextBox" type="TextureRect" parent="." unique_id=464559567]
+layout_mode = 0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -260.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 0
+mouse_default_cursor_shape = 2
+texture = ExtResource("2_kpov5")
+metadata/_edit_group_ = true
+
+[node name="NamePlate" type="TextureRect" parent="TextBox" unique_id=1470373548]
+visible = false
+material = SubResource("ShaderMaterial_h3vmv")
+layout_mode = 0
+offset_top = -61.0
+offset_right = 489.0
+texture = ExtResource("4_vcadw")
+
+[node name="NameText" type="RichTextLabel" parent="TextBox/NamePlate" unique_id=729496543]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -174.5
+offset_top = -19.5
+offset_right = 174.5
+offset_bottom = 20.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+theme = ExtResource("5_wa6is")
+bbcode_enabled = true
+shortcut_keys_enabled = false
+meta_underlined = false
+hint_underlined = false
+
+[node name="MessageText" type="RichTextLabel" parent="TextBox" unique_id=1780236794]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 215.0
+offset_top = 29.0
+offset_right = -213.0
+offset_bottom = -29.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+theme = ExtResource("5_wa6is")
+bbcode_enabled = true
+
+[node name="CaretArrow" type="Control" parent="TextBox" unique_id=812549722]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -75.0
+offset_top = -75.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 1
+
+[node name="CaretAnimatedSprite" type="AnimatedSprite2D" parent="TextBox/CaretArrow" unique_id=683472474]
+scale = Vector2(0.18, 0.18)
+sprite_frames = SubResource("SpriteFrames_onh1v")
+
+[node name="ClickSound" type="AudioStreamPlayer" parent="." unique_id=1977356425]
+stream = ExtResource("7_xepv5")
+
+[node name="MessageTickTimer" type="Timer" parent="." unique_id=431605188]
+
+[node name="WaitTimer" type="Timer" parent="." unique_id=884028691]
+one_shot = true
+
+[connection signal="gui_input" from="TextBox" to="." method="_on_click"]
+[connection signal="mouse_entered" from="TextBox" to="." method="_on_hover"]
+[connection signal="mouse_exited" from="TextBox" to="." method="_on_blur"]
+[connection signal="timeout" from="MessageTickTimer" to="." method="_start_type_text_character"]
+[connection signal="timeout" from="WaitTimer" to="." method="_intext_timer_timeout"]

@@ -1,0 +1,15 @@
+[gd_resource type="Theme" format=3 uid="uid://chced5mhb3jyd"]
+
+[sub_resource type="FontVariation" id="FontVariation_yyn2f"]
+variation_embolden = 0.47
+
+[sub_resource type="FontVariation" id="FontVariation_gdru5"]
+
+[resource]
+RichTextLabel/font_sizes/bold_font_size = 27
+RichTextLabel/font_sizes/bold_italics_font_size = 27
+RichTextLabel/font_sizes/italics_font_size = 27
+RichTextLabel/font_sizes/mono_font_size = 27
+RichTextLabel/font_sizes/normal_font_size = 27
+RichTextLabel/fonts/bold_font = SubResource("FontVariation_yyn2f")
+RichTextLabel/fonts/normal_font = SubResource("FontVariation_gdru5")

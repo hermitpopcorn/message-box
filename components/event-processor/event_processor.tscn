@@ -1,0 +1,62 @@
+[gd_scene format=3 uid="uid://c8xaeedilcdlj"]
+
+[ext_resource type="Script" uid="uid://dnf4wrk1glije" path="res://components/event-processor/event_processor.gd" id="1_x4a5a"]
+[ext_resource type="PackedScene" uid="uid://liyw0xysqasg" path="res://components/message-box/message_box.tscn" id="2_w8v78"]
+
+[node name="EventProcessor" type="Node" unique_id=539148452]
+script = ExtResource("1_x4a5a")
+
+[node name="EventDisplayLayer" type="CanvasLayer" parent="." unique_id=849974180]
+
+[node name="DisplayContainer" type="Control" parent="EventDisplayLayer" unique_id=1967800511]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BackgroundContainer" type="TextureRect" parent="EventDisplayLayer/DisplayContainer" unique_id=1855272378]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(960, 540)
+
+[node name="SpriteContainer" type="TextureRect" parent="EventDisplayLayer/DisplayContainer" unique_id=467964448]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(960, 540)
+
+[node name="SequenceIndexDisplay" type="Label" parent="EventDisplayLayer" unique_id=2117167754]
+offset_right = 92.0
+offset_bottom = 127.0
+theme_override_colors/font_color = Color(1, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
+theme_override_constants/outline_size = 11
+theme_override_font_sizes/font_size = 90
+text = "0"
+
+[node name="MessageBoxUILayer" type="CanvasLayer" parent="." unique_id=1280464469]
+
+[node name="MessageBox" parent="MessageBoxUILayer" unique_id=2060602602 instance=ExtResource("2_w8v78")]
+
+[node name="AudioContainer" type="Node" parent="." unique_id=2060426021]
+
+[node name="BGMPlayer" type="AudioStreamPlayer" parent="AudioContainer" unique_id=1698095962]
+
+[node name="WaitTimer" type="Timer" parent="." unique_id=603144715]
+one_shot = true
+
+[connection signal="blurred" from="MessageBoxUILayer/MessageBox" to="." method="_on_blur" binds= ["MessageBox"]]
+[connection signal="finished_tweening" from="MessageBoxUILayer/MessageBox" to="." method="_on_MessageBox_finished_tweening"]
+[connection signal="finished_typing" from="MessageBoxUILayer/MessageBox" to="." method="_on_MessageBox_finished_typing"]
+[connection signal="hovered" from="MessageBoxUILayer/MessageBox" to="." method="_on_hover" binds= ["MessageBox"]]
+[connection signal="next" from="MessageBoxUILayer/MessageBox" to="." method="_on_next" binds= ["MessageBox"]]
+[connection signal="timeout" from="WaitTimer" to="." method="_on_WaitTimer_timeout"]

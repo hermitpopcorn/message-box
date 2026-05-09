@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://crhn6sxrhhmf3"]
+
+[ext_resource type="Script" uid="uid://bud0ainwhtq0w" path="res://scenes/scene.gd" id="1_ob5db"]
+[ext_resource type="PackedScene" uid="uid://c8xaeedilcdlj" path="res://components/event-processor/event_processor.tscn" id="2_al8nu"]
+
+[node name="Roll" type="Node2D" unique_id=878747137]
+script = ExtResource("1_ob5db")
+
+[node name="EventProcessor" parent="." unique_id=539148452 instance=ExtResource("2_al8nu")]
