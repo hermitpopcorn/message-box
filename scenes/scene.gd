@@ -156,12 +156,12 @@ func event1() -> Array:
 			'duration': 0.5,
 		} ],
 		['>container|move|sprites|nowait', {
-			'position': Vector2(-100+960, 415+540),
+			'position': Vector2(-100+960, 215+540),
 			'scale': Vector2(1.3, 1.3),
 			'duration': 0.5,
 		} ],
 		['>sprite|move|yoshiko|nowait', {
-			'scale': Vector2(1.4, 1.4),
+			'scale': Vector2(1.5, 1.5),
 			'duration': 0.5,
 		} ],
 		['>audio|voice', { 'src': preload('res://scenes/audio/yoshiko_04.wav') }],
