@@ -65,7 +65,7 @@ func _parse_instructions_from_text(text: String, push_by: int = 0) -> Array:
 	# Instructions are packaged in this format:
 	# { character_id: instruction[] }
 	# Character_id being the position of when the instruction takes place
-	var scanned_instructions = {}
+	var scanned_instructions: Dictionary[int, Array] = {}
 	var instruction_scan = true
 	while (instruction_scan):
 		var opening_bracket_position = text.find("{")
@@ -91,7 +91,7 @@ func _parse_instructions_from_text(text: String, push_by: int = 0) -> Array:
 				var instruction_index = opening_bracket_position;
 				for i in bbcodes:
 					instruction_index -= ((i[1] - i[0]) + 1)
-				if (!self.instructions.has(push_by + instruction_index)):
+				if (!scanned_instructions.has(push_by + instruction_index)):
 					scanned_instructions[push_by + instruction_index] = []
 				scanned_instructions[push_by + instruction_index].append(instruction.substr(1, instruction.length() - 2))
 				text = text.substr(0, opening_bracket_position) + text.substr(closing_bracket_position + 1, -1)
