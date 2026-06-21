@@ -11,6 +11,8 @@
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_h3vmv"]
 shader = ExtResource("3_t2mm7")
 shader_parameter/shift_amount = 0.0
+shader_parameter/saturation_amount = 1.0
+shader_parameter/brightness_amount = 1.0
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_34aox"]
 atlas = ExtResource("6_5sa0b")

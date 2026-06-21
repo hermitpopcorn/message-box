@@ -1,6 +1,7 @@
+class_name MessageBox
 extends Control
 
-@export var message_speed: int = 50 # In miliseconds
+@export var message_speed: int = 30 # In miliseconds
 @export var play_advance_click_sound = true
 
 # Child nodes
@@ -21,7 +22,7 @@ var message_length: int
 var typing_finsihed: bool = true
 var tweening_finished: bool = true
 var state = DISABLED
-var tags: Array = []
+var tags: Array[int] = []
 var instructions: Dictionary = {}
 var temporary_message_speed: int = 0
 var active_tween: Tween
@@ -33,10 +34,25 @@ signal next
 signal hovered
 signal blurred
 
+class NameplateSettings:
+	var set_show: bool
+	var speaker_name: String
+	var hue: float
+	var saturation: float
+	var brightness: float
+	func _init(param_name: String, param_hue: float = 0.0, param_saturation: float = 1.0, param_brightness: float = 1.0):
+		self.speaker_name = param_name
+		self.hue = param_hue
+		self.saturation = param_saturation
+		self.brightness = param_brightness
+		self.set_show = true if self.speaker_name.length() > 0 else false
+	func duplicate() -> NameplateSettings:
+		return NameplateSettings.new(self.speaker_name, self.hue, self.saturation, self.brightness)
+
 class ParsedTags:
 	var text: String
-	var tags: Array[String]
-	func _init(param_text: String, param_tags: Array[String]):
+	var tags: Array[int]
+	func _init(param_text: String, param_tags: Array[int]):
 		self.text = param_text
 		self.tags = param_tags
 
@@ -46,7 +62,7 @@ func _ready() -> void:
 	self.state = STANDBY
 
 func _parse_tags_from_text(text: String) -> ParsedTags:
-	var scanned_tags: Array[String] = []
+	var scanned_tags: Array[int] = []
 	var tag_scan = true
 	while (tag_scan):
 		# Continue text (text begins with "_") or fresh text?
@@ -101,7 +117,7 @@ func _parse_instructions_from_text(text: String, push_by: int = 0) -> Array:
 			instruction_scan = false
 	return [text, scanned_instructions]
 
-func show_text(text: String, options: Dictionary = {}) -> void:
+func show_text(text: String, nameplate_settings: NameplateSettings) -> void:
 	self.state = TYPING
 	var parse = []
 
@@ -129,11 +145,8 @@ func show_text(text: String, options: Dictionary = {}) -> void:
 	self.message_length = (self.get_bbcodeless_text(self.message.text)).length()
 	self.typing_finsihed = false
 	self.next_caret.visible = false
-	if (options.has("nameplate")):
-		var hue = 0
-		if (options["nameplate"].has("hue")):
-			hue = options["nameplate"]["hue"]
-		self._show_nameplate(options["nameplate"]["name"], hue)
+	if (nameplate_settings.set_show):
+		self._show_nameplate(nameplate_settings.speaker_name, nameplate_settings.hue, nameplate_settings.saturation, nameplate_settings.brightness)
 	else:
 		self._hide_nameplate()
 
@@ -193,15 +206,24 @@ func _intext_timer_timeout() -> void:
 	self._end_type_text_character()
 	self.message_tick_timer.start() # Restart normal tick timer
 
-func _show_nameplate(speaker_name: String, hue: float = 0.0) -> void:
+func _show_nameplate(speaker_name: String, hue: float = 0.0, saturation: float = 1.0, brightness: float = 1.0) -> void:
 	if (self.nameplate.visible == false || self.nameplate.modulate.a < 0.1):
-		self.nameplate.modulate.a = 1
+		self.nameplate.modulate.a = 0
+		var tween = get_tree().create_tween()
+		tween.tween_property(self.nameplate, "modulate:a", 1, 0.2)
 		self.nameplate.visible = true
 	self.nameplate_text.bbcode_text = speaker_name
 	self.nameplate.material.set_shader_parameter("shift_amount", hue)
+	self.nameplate.material.set_shader_parameter("saturation_amount", saturation)
+	self.nameplate.material.set_shader_parameter("brightness_amount", brightness)
 
 func _hide_nameplate() -> void:
-	self.nameplate.visible = false
+	if (self.nameplate.visible == true || self.nameplate.modulate.a > 0.9):
+		var tween = get_tree().create_tween()
+		tween.tween_property(self.nameplate, "modulate:a", 0, 0.2)
+		tween.tween_callback(func(): self.nameplate.visible = false)
+	else:
+		self.nameplate.visible = false
 
 func _skip_typing() -> void:
 	self.message_tick_timer.stop()

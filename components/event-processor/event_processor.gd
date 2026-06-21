@@ -157,28 +157,46 @@ func wait(length: float, force_waiting: bool = false) -> void:
 # Text command string is has the following format:
 # name#hue|message_text
 func show_text(text: String) -> void:
-	var options = {}
+	var message: String
+	var speaker_name: String
+	var custom_hue: float = -1.0; # negative 1 for unset
+	var custom_saturation: float = -1.0; # negative 1 for unset
+	var nameplate_settings: MessageBox.NameplateSettings
+	
+	var separator_position: int = text.find("|")
+	if (separator_position == -1):
+		speaker_name = ""
+		message = text
+	else:
+		var split_text: PackedStringArray = text.split("|")
+		speaker_name = split_text[0]
+		message = split_text[1]
+		
+		# Use text after # in name as custom hue rotation
+		var hue_separator_position: int = split_text[0].find("#")
+		if (hue_separator_position >= 0):
+			var hue_split_text: PackedStringArray = split_text[0].split("#")
+			speaker_name = hue_split_text[0]
+			var hue_parameter_text: String = hue_split_text[1]
+			# Use text after _ (after #) in name as custom saturation
+			var saturation_separator_position: int = hue_parameter_text.find("_")
+			if (saturation_separator_position >= 0):
+				var saturation_split_text: PackedStringArray = hue_parameter_text.split("_")
+				var saturation_parameter_text: String = saturation_split_text[1]
+				if saturation_parameter_text.length() > 0:
+					custom_saturation = saturation_parameter_text.to_float()
+				hue_parameter_text = saturation_split_text[0]
+			if hue_parameter_text.length() > 0:
+				custom_hue = hue_parameter_text.to_float()
+		
+	# Get nameplate settings by name
+	nameplate_settings = NameplatesHelper.get_by_name(speaker_name)
+	if (custom_hue >= 0.0):
+		nameplate_settings.hue = custom_hue
+	if (custom_saturation >= 0.0):
+		nameplate_settings.saturation = custom_saturation
 
-	# Split text into command options if | is found
-	var separator_position = text.find("|")
-	if (separator_position > 0):
-		var split_text = text.split("|")
-
-		# Use text after # in name as hue rotation
-		var hue = 0
-		var hue_separator_position = split_text[0].find("#")
-		if (hue_separator_position > 0):
-			var hue_split_text = split_text[0].split("#")
-			hue = hue_split_text[1].to_float()
-			split_text[0] = hue_split_text[0]
-
-		options["nameplate"] = {
-			"name": split_text[0],
-			"hue": hue
-		}
-		text = split_text[1]
-
-	self.message_box.show_text(text, options)
+	self.message_box.show_text(message, nameplate_settings)
 
 func play_audio(options: Dictionary) -> void:
 	if (options.action == "bgm"):
