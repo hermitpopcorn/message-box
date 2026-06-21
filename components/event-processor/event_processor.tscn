@@ -50,6 +50,7 @@ text = "0"
 [node name="AudioContainer" type="Node" parent="." unique_id=2060426021]
 
 [node name="BGMPlayer" type="AudioStreamPlayer" parent="AudioContainer" unique_id=1698095962]
+bus = &"BGM"
 
 [node name="WaitTimer" type="Timer" parent="." unique_id=603144715]
 one_shot = true
