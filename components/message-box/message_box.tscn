@@ -6,7 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://dp5g3868qymfo" path="res://components/message-box/ui/sifas/textbox_plate.png" id="4_kpov5"]
 [ext_resource type="Theme" uid="uid://f76vn88dkewg" path="res://components/message-box/ui/sifas/ui_theme.tres" id="5_t2mm7"]
 [ext_resource type="Texture2D" uid="uid://prbe2o1t7ebi" path="res://components/message-box/ui/blue/caret_arrow.png" id="6_5sa0b"]
-[ext_resource type="AudioStream" uid="uid://elyxqetkarub" path="res://components/message-box/ui/shutter.wav" id="7_xepv5"]
+[ext_resource type="AudioStream" uid="uid://cng2q63b4vm6k" path="res://components/message-box/ui/click.ogg" id="7_kpov5"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_h3vmv"]
 shader = ExtResource("3_t2mm7")
@@ -237,7 +237,8 @@ frame_progress = 0.2600827
 script = SubResource("GDScript_kpov5")
 
 [node name="ClickSound" type="AudioStreamPlayer" parent="." unique_id=1977356425]
-stream = ExtResource("7_xepv5")
+stream = ExtResource("7_kpov5")
+volume_db = -13.0
 
 [node name="MessageTickTimer" type="Timer" parent="." unique_id=431605188]
 
