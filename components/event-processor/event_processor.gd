@@ -5,10 +5,13 @@ extends Node
 @onready var display_container: Node = $EventDisplayLayer/DisplayContainer
 @onready var background_container: Node = $EventDisplayLayer/DisplayContainer/BackgroundContainer
 @onready var sprites_container: Node = $EventDisplayLayer/DisplayContainer/SpriteContainer
+@onready var statics_container: Node = $EventDisplayLayer/DisplayContainer/StaticsContainer
 @onready var audio_container: Node = $AudioContainer
 @onready var bgm_player: AudioStreamPlayer = $AudioContainer/BGMPlayer
 @onready var wait_timer: Timer = $WaitTimer
-@onready var debug_sequence_index_display: Node = $EventDisplayLayer/SequenceIndexDisplay
+
+# Enums
+enum SpriteType {SPRITE, BACKGROUND, STATIC}
 
 var tweens_container: Array[Tween] = []
 var camera
@@ -32,8 +35,9 @@ signal blurred
 func _ready() -> void:
 	self.message_box.hide()
 
-	# Debugging tool
-	debug_sequence_index_display.visible = OS.is_debug_build()
+	# Disable debugging tool on non-debug builds
+	if !OS.is_debug_build():
+		$EventDisplayLayer/SequenceIndexDisplay.visible = false
 
 func set_camera(new_camera) -> void:
 	self.camera = new_camera
@@ -73,7 +77,7 @@ func pause() -> void:
 func reset() -> void:
 	self.running = false
 	self.current_index = -1
-	if OS.is_debug_build(): debug_sequence_index_display.set_text(String.num(self.current_index))
+	if OS.is_debug_build(): $EventDisplayLayer/SequenceIndexDisplay.set_text(String.num(self.current_index))
 	self.active = false
 
 func _advance_sequence() -> void:
@@ -84,7 +88,7 @@ func _advance_sequence() -> void:
 
 	# Advance index
 	self.current_index += 1
-	if OS.is_debug_build(): debug_sequence_index_display.set_text(String.num(self.current_index))
+	if OS.is_debug_build(): $EventDisplayLayer/SequenceIndexDisplay.set_text(String.num(self.current_index))
 
 	# If there are still more to process
 	if (self.current_index < self.sequence.size()):
@@ -102,7 +106,7 @@ func _execute_sequence(index: int) -> void:
 
 	# Array will be converetd to dictionary and be processed in the following if block
 	if (entry is Array):
-		entry = self._translate_shortcode(entry)
+		entry = self.translate_shortcode(entry)
 
 	# Process dictionary
 	if (entry is Dictionary):
@@ -125,6 +129,8 @@ func _execute_sequence(index: int) -> void:
 				self.sprites.clear()
 			"sequence":
 				self.manipulate_sequence(entry.options)
+			"fade2black":
+				self.fade_to_black()
 			_:
 				push_error("invalid event command")
 				self._advance_sequence()
@@ -243,35 +249,56 @@ func _on_audio_finish(type: String, key: String) -> void:
 		self.audio_container.remove_child(self.audio[key])
 		self.audio.erase(key)
 
+func get_sprite_type_from_key(key: String) -> SpriteType:
+	if (key.substr(0, 2) == "bg"):
+		return SpriteType.BACKGROUND
+	
+	if (key.substr(0, 6) == "static"):
+		return SpriteType.STATIC
+	
+	return SpriteType.SPRITE
+
+func get_sprite_container_from_key(key: String) -> Node:
+	match (get_sprite_type_from_key(key)):
+		SpriteType.BACKGROUND:
+			return self.background_container
+		SpriteType.STATIC:
+			return self.statics_container
+		_:
+			return self.sprites_container
+
 func show_container(options: Dictionary):
-	var target
+	var target: Node
 	match (options.key):
 		"sprites":
 			target = self.sprites_container
 		"background", "bg":
 			target = self.background_container
+		"statics", "static":
+			target = self.statics_container
 
 	self._manipulate_sprite(target, options)
 
 func show_sprite(options: Dictionary) -> void:
 	var sprite: Node
+	var container: Node = get_sprite_container_from_key(options.key)
+	var type: SpriteType = get_sprite_type_from_key(options.key)
 
 	# If new (by create or take) sprite
 	if (options.action == "show" || options.action == "take"):
 		# Remove existing one beforehand
 		if (self.sprites.has(options.key)):
-			if (options.key.substr(0, 2) == "bg"):
-				self.background_container.remove_child(self.sprites[options.key])
-			else:
-				self.sprites_container.remove_child(self.sprites[options.key])
+			container.remove_child(self.sprites[options.key])
 			self.sprites[options.key].queue_free()
 			self.sprites.erase(options.key)
 		# Create new sprite
 		if (options.action == "show"):
 			sprite = TextureRect.new()
 			sprite.texture = options.src if options.src is Resource else load(options.src)
+			sprite.material = ShaderMaterial.new()
+			sprite.material.shader = preload("res://components/event-processor/sprite_shader.gdshader")
 			sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			if (options.key.substr(0, 2) == "bg"):
+			if (type == SpriteType.BACKGROUND || type == SpriteType.STATIC):
 				sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 				# Sprite.expand = false
 				sprite.size = Vector2(int(ProjectSettings.get_setting("display/window/size/viewport_width")), int(ProjectSettings.get_setting("display/window/size/viewport_height")))
@@ -283,13 +310,15 @@ func show_sprite(options: Dictionary) -> void:
 				sprite.pivot_offset.x = sprite.custom_minimum_size.x / 2
 				sprite.pivot_offset.y = sprite.custom_minimum_size.y / 2
 			if (options.has("scale")):
-				sprite.rect_scale = options.scale
+				sprite.scale = options.scale
 			else:
 				sprite.scale = Vector2(1, 1)
-			#if (options.has("z_index")):
-				#sprite.z_index = options.z_index
+			if (options.has("z_index")):
+				sprite.z_index = options.z_index
+			if (type == SpriteType.STATIC):
+				sprite.z_index += 100;
 			if (options.has("position")):
-				sprite.position = self._calculate_position(sprite, options.position)
+				sprite.position = self.calculate_position(sprite, options.position)
 			sprite.modulate.a = 0 # Start invisible
 		# Take existing sprite
 		elif (options.action == "take"):
@@ -299,12 +328,7 @@ func show_sprite(options: Dictionary) -> void:
 			(sprite.get_parent()).remove_child(sprite)
 
 		# Add to container
-		if (options.key.substr(0, 2) == "bg"):
-			# Add to bg container
-			self.background_container.add_child(sprite)
-		else:
-			# Add to sprite contianer
-			self.sprites_container.add_child(sprite)
+		container.add_child(sprite)
 		# Register sprite to collection
 		self.sprites[options.key] = sprite
 	# If manipulating existing sprite
@@ -313,7 +337,7 @@ func show_sprite(options: Dictionary) -> void:
 
 	self._manipulate_sprite(sprite, options)
 
-func _calculate_position(sprite: Node, new_position: Vector2) -> Vector2:
+func calculate_position(sprite: Node, new_position: Vector2) -> Vector2:
 	# Only applies to control nodes
 	if (!(sprite is Control)): return new_position
 	var pivot_offset = sprite.get_pivot_offset()
@@ -337,17 +361,20 @@ func _manipulate_sprite(target: Node, options: Dictionary) -> void:
 			target.texture = options.src if options.src is Resource else load(options.src)
 		"move":
 			# Move according to options
-			var tween: Tween = self.make_tween(target)
+			var tween = self.make_tween(target)
+			tween.set_parallel(true)
+			tween.set_ease(Tween.EASE_OUT)
 			if (options.has("scale")):
-				tween.parallel().tween_property(target, "scale", options.scale, duration).set_delay(delay)
+				tween.tween_property(target, "scale", options.scale, duration).set_delay(delay)
 			if (options.has("rotation")):
-				tween.parallel().tween_property(target, "rotation", deg_to_rad(options.rotation), duration).set_delay(delay)
+				tween.tween_property(target, "rotation", deg_to_rad(options.rotation), duration).set_delay(delay)
 			if (options.has("position")):
-				tween.parallel().tween_property(target, "position", self._calculate_position(target, options.position), duration).set_delay(delay)
+				tween.tween_property(target, "position", self.calculate_position(target, options.position), duration).set_delay(delay)
 			if (options.has("opacity")):
-				tween.parallel().tween_property(target, "modulate:a", options.opacity, duration).set_delay(delay)
+				tween.tween_property(target, "modulate:a", options.opacity, duration).set_delay(delay)
+			if (options.has("z_index")):
+				tween.tween_property(target, "z_index", options.z_index, duration).set_delay(delay)
 			if (wait_for_animation): self.wait_queue.push_back(tween)
-			# Tween.start()
 		"dim", "light":
 			var color = Color("#7c7c7c")
 			if (options.action == "light"): color = Color("#ffffff")
@@ -358,7 +385,17 @@ func _manipulate_sprite(target: Node, options: Dictionary) -> void:
 			var tween = self.make_tween(target)
 			tween.tween_property(target, "modulate", color, duration).set_delay(delay)
 			if (wait_for_animation): self.wait_queue.push_back(tween)
-			# Tween.start()
+		"shake":
+			var tween = self.make_tween(target);
+			var shake_range: Vector2
+			if (options.has("strength")):
+				if (options.strength is float or options.strength is int):
+					shake_range = Vector2(options.strength, options.strength)
+				elif (options.strength is Vector2):
+					shake_range = options.strength
+			tween.tween_method(Callable(self, "_shaker").bind(target), shake_range, Vector2(0, 0), duration)\
+				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT).set_delay(delay)
+			if (wait_for_animation): self.wait_queue.push_back(tween)
 		"stop":
 			for tween in self.sprite_tweens[target]: tween.pause()
 		"resume":
@@ -387,7 +424,7 @@ func _manipulate_sprite(target: Node, options: Dictionary) -> void:
 # ...which are commands packed in an array with the format:
 # [">command string", options_dictionary]
 # Command string MUST begin with > as to not confuse it with regular dialogue text
-func _translate_shortcode(shortcode: Array) -> Dictionary:
+func translate_shortcode(shortcode: Array) -> Dictionary:
 	var command: String = shortcode[0]
 	var options: Dictionary
 	var translated: Dictionary
@@ -420,6 +457,10 @@ func _translate_shortcode(shortcode: Array) -> Dictionary:
 
 	return translated
 
+func fade_to_black(duration: float = 1.0):
+	var tween = self.make_tween(self.display_container)
+	tween.tween_property(self.display_container, "modulate", Color.BLACK, duration)
+
 func _on_next(_sender = null) -> void:
 	if (self.running && self.nextable):
 		# Cancel if queue is not empty
@@ -428,8 +469,8 @@ func _on_next(_sender = null) -> void:
 		if OS.is_debug_build(): print("[EVPR] next by next")
 		self._advance_sequence()
 
-func _on_MessageBox_finished_typing(tags: Array[String] = []) -> void:
-	if ("NO_CONFIRMATION" in tags):
+func _on_MessageBox_finished_typing(tags: Array[int] = []) -> void:
+	if (MessageBox.NO_CONFIRMATION in tags):
 		self._advance_sequence()
 
 func _on_MessageBox_finished_tweening() -> void:
@@ -453,3 +494,12 @@ func _on_WaitTimer_timeout() -> void:
 
 func _on_hover(emitter: String) -> void: emit_signal("hovered", emitter)
 func _on_blur(emitter: String) -> void: emit_signal("blurred", emitter)
+
+func _shaker(shake_range: Vector2, node: TextureRect):
+	var randomizer = RandomNumberGenerator.new()
+	var offset: Vector2 = Vector2(
+		randomizer.randf_range(-shake_range.x, shake_range.x),
+		randomizer.randf_range(-shake_range.y, shake_range.y)
+	)
+	var material: ShaderMaterial = node.material
+	material.set_shader_parameter("offset", offset)

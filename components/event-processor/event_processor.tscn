@@ -34,7 +34,18 @@ grow_horizontal = 2
 grow_vertical = 2
 pivot_offset = Vector2(960, 540)
 
+[node name="StaticsContainer" type="TextureRect" parent="EventDisplayLayer/DisplayContainer" unique_id=940315058]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(960, 540)
+
 [node name="SequenceIndexDisplay" type="Label" parent="EventDisplayLayer" unique_id=2117167754]
+visible = false
+z_index = 999
 offset_right = 92.0
 offset_bottom = 127.0
 theme_override_colors/font_color = Color(1, 0, 0, 1)
