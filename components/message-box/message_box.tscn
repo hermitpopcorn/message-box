@@ -127,6 +127,23 @@ animations = [{
 "speed": 10.0
 }]
 
+[sub_resource type="GDScript" id="GDScript_kpov5"]
+script/source = "extends AnimatedSprite2D
+
+@export var bounce_distance: float = 6.0
+@export var duration: float = 0.6
+
+func _ready() -> void:
+	var start_position: Vector2 = position
+	var tween: Tween = create_tween().set_loops()
+	tween.tween_property(self, \"position:y\", start_position.y + bounce_distance, duration)\\
+		.set_trans(Tween.TRANS_SINE)\\
+		.set_ease(Tween.EASE_IN)
+	tween.tween_property(self, \"position:y\", start_position.y, duration * 0.5)\\
+		.set_trans(Tween.TRANS_SINE)\\
+		.set_ease(Tween.EASE_OUT)
+"
+
 [node name="MessageBox" type="Control" unique_id=685319500]
 layout_mode = 3
 anchors_preset = 15
@@ -152,7 +169,6 @@ mouse_filter = 0
 mouse_default_cursor_shape = 2
 texture = ExtResource("2_t2mm7")
 expand_mode = 2
-stretch_mode = 1
 
 [node name="NamePlate" type="TextureRect" parent="TextBox" unique_id=1470373548]
 visible = false
@@ -218,6 +234,7 @@ rotation = 1.5707964
 scale = Vector2(0.18, 0.18)
 sprite_frames = SubResource("SpriteFrames_onh1v")
 frame_progress = 0.2600827
+script = SubResource("GDScript_kpov5")
 
 [node name="ClickSound" type="AudioStreamPlayer" parent="." unique_id=1977356425]
 stream = ExtResource("7_xepv5")
