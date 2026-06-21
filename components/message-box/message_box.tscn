@@ -196,6 +196,7 @@ mouse_filter = 1
 theme = ExtResource("5_t2mm7")
 bbcode_enabled = true
 scroll_active = false
+visible_characters_behavior = 1
 
 [node name="CaretArrow" type="Control" parent="TextBox" unique_id=812549722]
 layout_mode = 1
